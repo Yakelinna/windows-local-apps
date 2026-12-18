@@ -19,9 +19,10 @@ export async function api(name, body = {}, signal, headers = {}) {
       method:'POST', cache:'no-store', credentials:'omit', redirect:'error', signal,
       keepalive: name === 'leave' || name === 'cancel' || body.action==='seal' ||
         (name==='journal' && body.final && new Blob([JSON.stringify(body)]).size < 50000),
-      headers:{'Content-Type':name==='overview'||name==='singing'?'application/octet-stream':upload?'audio/wav':'application/json','X-Session':token,'X-Task':id,...headers},
+      headers:{'Content-Type':['overview','singing','file-tags'].includes(name)?'application/octet-stream':upload?'audio/wav':'application/json','X-Session':token,'X-Task':id,...headers},
       body: upload ? body : JSON.stringify(body)
     });
+    if(name==='song-file'&&response.ok)return response.arrayBuffer();
     const data = await response.json();
     if (!response.ok) throw Object.assign(new Error(data.error || '请求失败。'), {status:response.status});
     return data;

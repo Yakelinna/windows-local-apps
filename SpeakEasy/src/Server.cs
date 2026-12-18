@@ -20,6 +20,7 @@ internal sealed class Server : IDisposable
     volatile string enteredKey;
     readonly KeyVault vault;
     readonly Study study;
+    internal MusicLibrary Library {get;set;}
     readonly object keyGate = new object();
     volatile bool unreadable;
     volatile bool disposed;
@@ -160,9 +161,10 @@ internal sealed class Server : IDisposable
                 bool journal = path=="/api/journal";
                 bool overview=path=="/api/overview";
                 bool singing=path=="/api/singing";
-                Check(int.TryParse(Field(h, "Content-Length"), out size) && size >= 0 && size <= (wav ? 1344044 : journal ? 4194304 : overview ? 21474352 : singing ? 2884850 : 65536),
+                bool tags=path=="/api/file-tags";
+                Check(int.TryParse(Field(h, "Content-Length"), out size) && size >= 0 && size <= (wav ? 1344044 : journal ? 4194304 : overview ? 21474352 : singing ? 2884850 : tags ? 16777216 : 65536),
                     "请求大小超出限制。", 413);
-                Check(Field(h,"Content-Type") == (wav ? "audio/wav" : (overview || singing) ? "application/octet-stream" : "application/json"));
+                Check(Field(h,"Content-Type") == (wav ? "audio/wav" : (overview || singing || tags) ? "application/octet-stream" : "application/json"));
                 var body = new byte[size];
                 int read = 0;
                 while (read < size) {
@@ -170,8 +172,18 @@ internal sealed class Server : IDisposable
                     if (count <= 0) return;
                     read += count;
                 }
-                var args = wav || journal || overview || singing ? null : Parse(body);
+                var args = wav || journal || overview || singing || tags ? null : Parse(body);
                 if (path != "/api/cancel") Touch(path == "/api/leave" ? 10 : 150);
+                if(tags) {
+                    using(var file=new MemoryStream(body,false))Json(stream,200,TrackTags.Read(file,true));
+                    return;
+                }
+                if(path=="/api/song-file") {
+                    Check(Library!=null);
+                    client.SendTimeout=30000;
+                    Reply(stream,200,"application/octet-stream",Library.Bytes(Field(args,"song")));
+                    return;
+                }
                 Json(stream, 200, Dispatch(path, args, h, body));
             }
             catch (LocalError ex) { Json(stream, ex.Status, new { error = ex.Message }); }
@@ -254,6 +266,18 @@ internal sealed class Server : IDisposable
         if (path == "/api/cancel") {
             if (pending.TryGetValue(Field(args, "id"), out source)) Cancel(source);
             return new { ok = true };
+        }
+        if(path=="/api/library") {
+            Check(Library!=null);
+            if(Field(args,"action")!="lookup")return Library.Handle(args,CancellationToken.None);
+            string taskId=Field(h,"X-Task");
+            Guid parsed;
+            Check(Guid.TryParseExact(taskId,"D",out parsed));
+            using(var timeout=new CancellationTokenSource(TimeSpan.FromSeconds(26))) {
+                Check(pending.TryAdd(taskId,timeout),"重复的请求。",409);
+                try {return Library.Handle(args,timeout.Token);}
+                finally {pending.TryRemove(taskId,out source);}
+            }
         }
         Check(path == "/api/live" || path == "/api/review" || path=="/api/overview" || path=="/api/singing", "找不到接口。", 404);
         string key = enteredKey ?? environmentKey;

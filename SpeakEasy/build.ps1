@@ -14,6 +14,6 @@ try {
         if (!$Output) { $Output = "$([char]0x58f0)$([char]0x4f34).exe" }
         $opts += @('/target:winexe','/platform:x64','/win32icon:src\app.ico','/r:System.Windows.Forms.dll','/r:System.Drawing.dll','src\Desktop.cs','src\OpenAI.cs')
     }
-    & $csc "/out:$Output" @files '/resource:src\app.ico,web.favicon.ico' /r:System.Security.dll @opts 'src\Server.cs' 'src\Journal.cs' 'src\Study.cs' 'src\ChatMemory.cs' 'src\SongHistory.cs' 'src\CodexQueue.cs' 'src\KeyVault.cs'
+    & $csc "/out:$Output" @files '/resource:src\app.ico,web.favicon.ico' /r:System.Security.dll @opts 'src\Server.cs' 'src\Journal.cs' 'src\Study.cs' 'src\ChatMemory.cs' 'src\SongHistory.cs' 'src\CodexQueue.cs' 'src\KeyVault.cs' 'src\TrackTags.cs' 'src\TrackLookup.cs' 'src\MusicLibrary.cs'
     if ($LASTEXITCODE -ne 0) { throw 'Build failed' }
 } finally { Pop-Location }

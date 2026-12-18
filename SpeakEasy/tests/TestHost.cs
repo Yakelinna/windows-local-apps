@@ -29,6 +29,7 @@ internal static class TestHost
             return "queued";
         }),new KeyVault(dir)))
         {
+            server.Library=new MusicLibrary(dir,()=>Path.Combine(dir,"练习曲"),null);
             Console.WriteLine(server.Address);
             Console.ReadLine();
         }

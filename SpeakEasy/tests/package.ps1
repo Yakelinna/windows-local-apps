@@ -25,7 +25,10 @@ try {
     foreach ($asset in (Get-ChildItem (Join-Path $root 'web') -File)) {
         $url = if ($asset.Name -eq 'index.html') { "$base/" } else { "$base/$($asset.Name)" }
         $served = $client.DownloadData($url)
-        if ([Convert]::ToBase64String($served) -cne [Convert]::ToBase64String([IO.File]::ReadAllBytes($asset.FullName))) {
+        # git archive and the checkout may use different newlines for UTF-8 web sources.
+        $utf8 = [Text.UTF8Encoding]::new($false,$true)
+        $expectedText = $utf8.GetString([IO.File]::ReadAllBytes($asset.FullName)).Replace("`r`n","`n")
+        if ($utf8.GetString($served).Replace("`r`n","`n") -cne $expectedText) {
             throw "Outdated resource $($asset.Name)"
         }
     }

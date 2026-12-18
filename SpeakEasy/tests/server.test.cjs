@@ -457,3 +457,94 @@ for (const route of ['live', 'review']) {
     await api('live', offer, 200, { 'X-Task': id });
   });
 }
+
+test('library scans only picker-approved roots, refreshes and revokes access without touching music', async () => {
+  const music = path.join(harness, '练习曲');
+  const nested = path.join(music, '第一辑', '人声');
+  const other = path.join(harness, '练习曲-其他');
+  fs.mkdirSync(nested, { recursive: true });
+  fs.mkdirSync(other);
+  // Every byte (including the header) is < 128, so request()'s UTF-8 conversion
+  // is reversible and the binary endpoint can be checked byte for byte.
+  const wav = wave(8208, 32);
+  const full = path.join(music, '小林 - 晴日.wav');
+  const otherFile = path.join(other, '未授权.wav');
+  const image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+  const lrc = '[00:00.40]合成练习第一行\r\n[00:02.00]合成练习第二行';
+  fs.writeFileSync(full, wav);
+  fs.writeFileSync(otherFile, wav);
+  fs.writeFileSync(path.join(music, '小林 - 晴日.lrc'), '\ufeff' + lrc + '\r\n');
+  fs.writeFileSync(path.join(music, '小林 - 晴日.png'), Buffer.from(image, 'base64'));
+  fs.writeFileSync(path.join(nested, '小林 - 晴日.WAV'), wav);
+  fs.writeFileSync(path.join(nested, '别的歌.lrc'), '不应显示');
+  fs.writeFileSync(path.join(nested, '空文件.mp3'), '');
+  fs.writeFileSync(path.join(music, '其他文件.txt'), 'ignored');
+  const lib = (action, fields = {}, expected = 200, headers = {}) =>
+    api('library', { action, ...fields }, expected, headers);
+  await lib('pick', {}, 403, { 'X-Session':'wrong' });
+  await lib('list', {}, 403, { Origin:'https://example.invalid' });
+  assert.deepEqual((await lib('list')).folders, []);
+  assert.deepEqual(await lib('settings'), { online:false });
+  await lib('lookup', { seconds:'3', title:'晴日' }, 400, { 'X-Task':randomUUID() });
+  const picked = await lib('pick', { path:other });
+  assert.equal(picked.folders.length, 1);
+  const [folder] = picked.folders;
+  assert.equal(folder.name, '练习曲');
+  assert.equal(folder.missing, false);
+  assert.equal((await lib('pick')).folders.length, 1);
+  assert.equal(picked.songs.length, 2);
+  assert.ok(picked.skipped >= 1);
+  assert.ok(!JSON.stringify(picked).includes(path.basename(harness)));
+  const first = picked.songs.find(s => s.cover);
+  const second = picked.songs.find(s => !s.cover);
+  for (const song of [first,second]) {
+    assert.equal(song.title, '晴日');
+    assert.equal(song.artist, '小林');
+    assert.equal(song.folder, folder.id);
+    assert.match(song.id, /^[0-9a-f]{32}$/);
+    assert.equal(path.basename(song.file), song.file);
+  }
+  assert.notEqual(first.id, second.id);
+  const song = first.id;
+  const info = await lib('info', { song });
+  assert.equal(info.lyrics, lrc);
+  assert.equal(info.cover, 'data:image/png;base64,' + image);
+  assert.equal((await lib('cover', { song })).cover, info.cover);
+  assert.equal((await lib('info', { song:second.id })).lyrics, '');
+  const audio = await request('/api/song-file', { song });
+  assert.equal(audio.status, 200);
+  assert.match(audio.headers['content-type'], /^application\/octet-stream/);
+  assert.deepEqual(Buffer.from(audio.text), wav);
+  await api('song-file', { song }, 403, { 'X-Session':'bad' });
+  for (const invalid of [full, otherFile, '../未授权.wav', folder.id, '0'.repeat(32)]) {
+    await api('song-file', { song:invalid }, 400);
+    await lib('info', { song:invalid }, 400);
+    await lib('cover', { song:invalid }, 400);
+  }
+
+  for (const name of ['  ', 'A'.repeat(41), 'A\nB']) await lib('create', { name }, 400);
+  const [{id}] = (await lib('create', { name:'练习 A' })).lists;
+  await lib('create', { name:'练习 a' }, 400);
+  await lib('add', { id, song:otherFile }, 400);
+  await lib('add', { id, song });
+  assert.deepEqual((await lib('add', { id,song })).lists[0].songs, [song]);
+  assert.equal((await lib('rename', { id,name:'复习' })).lists[0].name, '复习');
+  const extra = path.join(nested, '小夏 - 夜色.wav');
+  fs.writeFileSync(extra, wav);
+  const refreshed = await lib('list');
+  assert.deepEqual(refreshed.lists, [{id,name:'复习',songs:[song]}]);
+  assert.equal(refreshed.songs.length, 3);
+  const night = refreshed.songs.find(s => s.title === '夜色');
+  fs.unlinkSync(extra);
+  await api('song-file', { song:night.id }, 400);
+  assert.equal((await lib('list')).songs.length, 2);
+  assert.deepEqual((await lib('remove', { id,song })).lists[0].songs, []);
+  assert.deepEqual((await lib('delete', { id })).lists, []);
+  const removed = await lib('removeFolder', { id:folder.id });
+  assert.deepEqual(removed.songs, []);
+  assert.deepEqual(removed.folders, []);
+  await api('song-file', { song }, 400);
+  await lib('info', { song }, 400);
+  assert.deepEqual(fs.readFileSync(full), wav);
+  assert.deepEqual(fs.readFileSync(otherFile), wav);
+});

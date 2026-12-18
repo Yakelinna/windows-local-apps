@@ -10,7 +10,7 @@ using Timer = System.Windows.Forms.Timer;
 
 [assembly: AssemblyTitle("声伴 · 口语与唱歌练习")]
 [assembly: AssemblyProduct("SpeakEasy")]
-[assembly: AssemblyVersion("1.3.0.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 internal static class Desktop
 {
@@ -30,6 +30,8 @@ internal static class Desktop
             using (var menu = new ContextMenuStrip())
             using (var timer = new Timer { Interval = 2000 })
             {
+                server.Library=new MusicLibrary(Path.Combine(Environment.GetFolderPath(
+                    Environment.SpecialFolder.LocalApplicationData),"SpeakEasy"),PickMusic,new TrackLookup());
                 tray.Text = "声伴 · 口语与唱歌练习";
                 tray.Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
                 menu.Items.Add("退出声伴并清除临时密钥", null, (s,e) => Application.Exit());
@@ -45,6 +47,27 @@ internal static class Desktop
             MessageBox.Show("无法启动本地服务或打开浏览器。请确认已安装 Edge 或 Chrome，并允许访问本机回环地址。",
                             "声伴", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
+    }
+
+    static string PickMusic()
+    {
+        string result=null;
+        bool failed=false;
+        var thread=new Thread(() => {
+            try {
+                using(var owner=new Form {TopMost=true,ShowInTaskbar=false,Opacity=0,StartPosition=FormStartPosition.CenterScreen})
+                using(var dialog=new FolderBrowserDialog {
+                    Description="选择音乐文件夹，声伴会扫描其中的歌曲和子文件夹。",ShowNewFolderButton=false,
+                    SelectedPath=Environment.GetFolderPath(Environment.SpecialFolder.MyMusic)}) {
+                    owner.Show();
+                    if(dialog.ShowDialog(owner)==DialogResult.OK)result=dialog.SelectedPath;
+                }
+            }catch(Exception){failed=true;}
+        }) { IsBackground=true };
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();thread.Join();
+        if(failed)throw new InvalidOperationException();
+        return result;
     }
 
     static void Launch(string url)

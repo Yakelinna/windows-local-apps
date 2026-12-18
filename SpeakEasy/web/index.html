@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="study.css">
 <link rel="stylesheet" href="memory.css">
 <link rel="stylesheet" href="singing.css">
+<link rel="stylesheet" href="music-library.css">
 <link rel="stylesheet" href="pitch-chart.css">
 <script type="module" src="app.js"></script>
 </head>
@@ -133,10 +134,11 @@
 <section id="songStudio" aria-label="唱歌练习" hidden>
   <div class="sg-files">
     <div class="sg-box sg-file" id="refDrop">
-      <span class="sg-tag"><svg><use href="#music"/></svg></span>
+      <span class="sg-tag" id="coverBadge"><svg><use href="#music"/></svg><img id="songCover" alt="" hidden></span>
       <div><strong id="refName">原唱参考</strong><p id="refDesc">导入歌曲或单独的人声轨</p></div>
       <input type="file" hidden id="refFile" accept="audio/*,.flac,.m4a,.wav,.mp3,.ogg">
-      <button class="sg-btn" id="refChoose"><svg><use href="#upload"/></svg>导入原唱</button>
+      <button class="sg-btn" id="refChoose">导入原唱</button>
+      <button class="sg-btn sg-main" id="songLibrary"><svg><use href="#folderIcon"/></svg>我的曲库</button>
     </div>
     <div class="sg-box sg-file" id="takeDrop">
       <span class="sg-tag"><svg><use href="#mic"/></svg></span>
@@ -144,6 +146,25 @@
       <input type="file" hidden id="takeFile" accept="audio/*,.flac,.m4a,.wav,.mp3,.ogg">
       <button class="sg-btn" id="takeChoose">导入录音</button>
       <button class="sg-btn sg-main" id="songRec"><svg><use href="#mic"/></svg><span>录制</span></button>
+    </div>
+  </div>
+  <div class="sg-box sg-lyrics" id="lyricsPanel" hidden>
+    <div class="sg-meta">
+      <strong id="songAuthor"></strong>
+      <span id="songComposer" hidden></span>
+      <span id="songAlbum"></span>
+      <span id="songSource"></span>
+    </div>
+    <div id="lyricLines" aria-label="歌词" tabindex="0"></div>
+    <div class="sg-lyric-actions">
+      <div id="lyricShift" hidden>
+        <button id="lyricEarlier" aria-label="歌词提前半秒">−</button>
+        <output id="lyricOffset">0.0 秒</output>
+        <button id="lyricLater" aria-label="歌词推迟半秒">+</button>
+      </div>
+      <div><button class="link" id="lyricChoose">导入 LRC</button><button class="link" id="songFind">匹配资料</button></div>
+      <input id="lyricFile" type="file" accept=".lrc,.txt" hidden>
+      <label><input id="autoMetadata" type="checkbox">自动联网补全</label>
     </div>
   </div>
   <div class="sg-box sg-analysis">
@@ -159,10 +180,19 @@
       <button class="sg-btn" id="playRef">▶ 原唱</button><button class="sg-btn" id="playTake">▶ 我的演唱</button>
       <output id="songTime">00:00 / 00:00</output>
       <label><input id="songLoop" type="checkbox">循环</label>
-      <label><input id="monitorRef" type="checkbox" checked>录制时播放原唱</label>
+      <label>录制时听<select id="monitorRef">
+        <option value="original">原唱</option>
+        <option value="backing">降低原唱 · 本机</option>
+        <option value="custom">独立伴奏文件</option>
+        <option value="off">外部伴奏 / 清唱</option>
+      </select></label>
+      <input type="file" hidden id="guideFile" accept="audio/*,.flac,.m4a,.wav,.mp3,.ogg">
+      <button class="link" id="guideChoose" hidden>选伴奏</button>
+      <button class="sg-btn" id="playGuide" hidden>▶ 试听伴奏</button>
       <button class="link" id="saveAudio">导出录音</button>
       <button class="link" id="resetSong">清空</button>
     </div>
+    <p class="sg-foot" id="guideHint" hidden></p>
     <div class="sg-row sg-progress"><span id="songStatus" role="status">可拖入 MP3、WAV 或 M4A，最长 10 分钟。优先使用纯人声，伴奏和和声可能影响判断。</span>
       <button class="link" id="songCancel" hidden>取消</button>
     </div>
@@ -182,12 +212,22 @@
   </div>
   <div class="sg-row sg-bottom"><span>音高分析在本机完成 · 原唱不上传 · 录音默认不落盘</span><button class="link" id="songHelp">怎么看音高图？</button></div>
 </section>
+<dialog id="lookupDialog" aria-labelledby="lookupTitle">
+  <div class="dialogtitle"><h2 id="lookupTitle">匹配歌曲资料</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+  <p>确认后仅向 LRCLIB、MusicBrainz 和 Cover Art Archive 查询曲目信息，不发送音频、文件路径或整个曲库。</p>
+  <label>歌名<input id="lookupName" maxlength="160" required></label>
+  <label>歌手（可选）<input id="lookupArtist" maxlength="160"></label>
+  <p>只更新当前显示，不修改歌曲文件。查不到同步歌词时，可导入同版本的 LRC。</p>
+  <button class="sg-btn sg-main" id="doLookup">查询并匹配</button>
+</dialog>
 <dialog id="songGuide">
   <div class="dialogtitle"><h2>听懂两条音高线</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
   <p>先导入原唱，拖选一句，再戴耳机录制。也可以导入同一段的清唱。拖选图中片段后，分别点击两条音轨回放。</p>
   <p>100 音分是一个半音。相差超过 50 音分且持续约四分之一秒的稳定音会被标出。颤音、滑音和个人演绎都可能造成差异，请结合听感判断。</p>
   <p>自动匹配八度适合不同声部。若演唱整体降了两个半音，可把对比移调设为 −2。移调只改变参照线，不改变播放的音乐。</p>
   <p>混音采用本机人声增强，无法完全去掉乐器和和声。用主唱独立音轨效果更好。没有可靠音高时，图中会留空。</p>
+  <p>「我的曲库」会扫描选定文件夹及子文件夹。把同名 LRC 和封面放在歌曲旁即可自动读取。选歌后可开启联网补全，或点击「匹配资料」手动查找。点击同步歌词可以定位。</p>
+  <p>「降低原唱」会减弱立体声中央的人声，也可能影响鼓和其他乐器。可先试听，或选同版本的独立伴奏。外部伴奏需要自己在其他播放器启动，声伴不会控制它的进度。</p>
   <p>「保存本次数据」只在本机保留曲目指纹和测量值。重新导入同一个原唱文件可查看同曲历史。原唱、演唱和点评都不会交给英语复盘对话。</p>
 </dialog>
 <footer><button class="link" id="journalNote"><svg><use href="#shield"/></svg><span id="journalHint" role="status">本机保存文字记录 · 不存录音</span></button>

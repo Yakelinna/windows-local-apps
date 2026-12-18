@@ -10,10 +10,11 @@ const options={cwd:path.resolve(__dirname,'..'),windowsHide:true,env:{...process
 let host,browser,exit;
 async function run(){
   execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','RemoteSigned','-File','build.ps1','-TestHost','-Output',exe],options);
-  host=spawn(exe,[],options);
+  host=spawn(exe,[],{...options,env:{...options.env,TEMP:dir,TMP:dir}});
   exit=once(host,'exit');
   const [url]=await once(readline.createInterface({input:host.stdout}),'line',{signal:AbortSignal.timeout(12000)});
   const origin=new URL(url).origin;
+  require('./playback-ui.cjs').seed(dir);
   const external=[],errors=[];
   const chromiumPath=process.env.BROWSER_PATH || 'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe';
   browser=await chromium.launch({headless:true,executablePath:chromiumPath,env:options.env,
@@ -260,6 +261,8 @@ async function run(){
   console.log('PASS: lost final receipt retried once, persistent lock offers usable text backup');
   await click('dismiss');
   await require('./singing-ui.cjs')({page,click,view,has,cap});
+  await require('./library-ui.cjs')({page,click,view,has,cap});
+  await require('./playback-ui.cjs').check({page,click,view,has,cap});
   await click('credentials');await click('forget');await has('keyState','配置密钥');await click('save');
   await page.setViewportSize({width:840,height:640});await cap('small');
   assert.deepEqual(external,[]);assert.deepEqual(errors,[]);

@@ -2,6 +2,9 @@ import {api} from './net.js';
 import {analyzePitch,comparePitch} from './pitch.js';
 import {enhanceVocals} from './vocals.js';
 import {PitchChart} from './pitch-chart.js';
+import {initLibrary} from './music-library.js';
+import {initDetails,localDetails} from './song-details.js';
+import {initGuide} from './song-guide.js';
 import {capture,decodeFile,mono,wave,example,mapTime,RATE,MAX_SECONDS} from './song-audio.js';
 
 const $=id=>document.getElementById(id);
@@ -24,12 +27,25 @@ export function initSinging({device,hasKey,setup,warn}){
   for(let i=-12;i<=12;i++)$('transpose').add(new Option(i?sign(i)+' 半音':'原调',String(i),!i,!i));
   const say=(s,error=false)=>{write('songStatus',s);$('songStatus').classList.toggle('error',error);};
   const progress=message=>fraction=>say(message+' · '+percent(fraction));
-  const screen=t=>{chart?.setTime(t);write('songTime',clock(t)+' / '+clock(total()));};
+  const screen=t=>{details.sync(t);chart?.setTime(t);write('songTime',clock(t)+' / '+clock(total()));};
   function cue(t){stop();mark=t;screen(t);}
+  const details=initDetails({warn,seek:t=>{
+    if(job||!ref)return;
+    const resume=playing&&($('playGuide').classList.contains('playing')?'guide':$('playTake').classList.contains('playing')?'mine':'ref');
+    chart.setRange(null,null);selection=null;cue(t);
+    if(resume)play(resume==='mine',resume==='guide');
+  }});
+  const guide=initGuide({task,say,stop,reference:()=>ref});
+  const library=initLibrary({warn,supplement:details.cached,onChoose(song){
+    if(job)return false;
+    load(null,true,song);return true;
+  }});
+  $('songLibrary').onclick=()=>{stop();library.open();};
   function buttons(){
     const busy=!!job;
-    for(const id of ['takeChoose','refChoose','refKind','transpose','octave','songDemo','resetSong','monitorRef'])
+    for(const id of ['takeChoose','refChoose','refKind','transpose','octave','songDemo','resetSong','songLibrary','lyricChoose','songFind'])
       $(id).disabled=busy;
+    guide.update(busy);
     $('songRec').disabled=busy&&!finish;
     $('songRec').classList.toggle('recording',!!finish);
     $('songRec').querySelector('span').textContent=finish?'结束录制':'录制';
@@ -74,7 +90,7 @@ export function initSinging({device,hasKey,setup,warn}){
   }
   function paint(){
     for(const [id,item] of [['ref',ref],['take',take]]){
-      write(id+'Name',item?.name||(id==='ref'?'原唱参考':'我的演唱'));
+      write(id+'Name',item?.details?.title||item?.name||(id==='ref'?'原唱参考':'我的演唱'));
       write(id+'Desc',item?clock(item.buffer.duration)+' · '+(item.mixed?'混音人声估计':'单旋律分析'):
         id==='ref'?'导入歌曲或单独的人声轨':'戴耳机跟唱，或导入清唱录音');
     }
@@ -106,7 +122,7 @@ export function initSinging({device,hasKey,setup,warn}){
     const samples=mixed?await enhanceVocals(buffer.getChannelData(0),buffer.numberOfChannels>1?buffer.getChannelData(1):null,
       RATE,{signal,onProgress:progress('正在增强原曲人声')}):mono(buffer);
     const pitch=await analyzePitch(samples,RATE,{mixed,signal,onProgress:progress('正在提取音高')});
-    if(!pitch.midi.some(m=>m>0))throw Error('没有检测到清晰的旋律。请检查音源和麦克风，再试一段有持续元音的录音。');
+    if(!item.details&&!pitch.midi.some(m=>m>0))throw Error('没有检测到清晰的旋律。请检查音源和麦克风，再试一段有持续元音的录音。');
     return {...item,mixed,pitch};
   }
   async function apply(reference,recording,interval,signal){
@@ -122,6 +138,7 @@ export function initSinging({device,hasKey,setup,warn}){
     if(changed||!reference)selection=null;
     mark=interval?.[0]||0;
     $('songFeedback').hidden=true;
+    if(changed){guide.reset();details.change(ref);}
     paint();
     if(changed)historyRows();
     if(comparison&&interval)chart.zoomTo(start-.5,end+.5);
@@ -129,13 +146,26 @@ export function initSinging({device,hasKey,setup,warn}){
       ref.demo&&take.demo&&!target()?'合成示例 · 第三个音偏低，第七个音偏高，点击下方片段试听。':
       (usable()?'对齐完成。':'两段旋律难以对齐。')+(ref.mixed?'混音增强无法完全分离乐器和和声，建议用纯人声复核。':'对比的是这次演唱与参考版本的差异。'));
   }
-  function load(file,reference){
-    if(!file||job)return;
+  function load(file,reference,song){
+    if((!file&&!song)||job)return;
     task(async signal=>{
+      if(song){
+        say('正在从曲库读取歌曲…');
+        const data=await api('song-file',{song:song.id},signal);
+        file=new File([data],song.file);
+      }
       say('正在解码音频…');
-      const item=await track(await decodeFile(file,signal),reference&&$('refKind').value==='mix',signal);
-      await apply(reference?item:ref?.demo?null:ref,reference?(take?.demo?null:take):item,
+      const decoded=await decodeFile(file,signal);
+      if(reference)decoded.details=await localDetails(file,song,signal);
+      const item=await track(decoded,reference&&(!!song||$('refKind').value==='mix'),signal);
+      const keep=(!ref||ref.digest===item.digest)&&!take?.demo;
+      if(reference&&!keep&&take?.captured&&!take.exported&&
+        !confirm('切换歌曲会清空当前麦克风录音。要继续吗？取消后可以先导出录音。')){
+        say('保留了原曲和当前录音。');return;
+      }
+      await apply(reference?item:ref?.demo?null:ref,reference?(keep?take:null):item,
         !reference&&ref&&!ref.demo?selection:null,signal);
+      if(reference&&!item.pitch.midi.some(m=>m>0))say('未找到清晰的参考旋律，仍可播放歌曲或跟唱。');
     });
   }
   for(const id of ['ref','take']){
@@ -155,7 +185,8 @@ export function initSinging({device,hasKey,setup,warn}){
   function stop(){
     cancelAnimationFrame(frame);
     if(playing){playing.onended=null;playing.stop();playing.disconnect();playing=null;}
-    for(const id of ['playRef','playTake'])$(id).classList.remove('playing');
+    for(const id of ['playRef','playTake','playGuide'])$(id).classList.remove('playing');
+    write('playGuide','▶ 试听伴奏');
     write('playRef','▶ 原唱');write('playTake','▶ 我的演唱');
   }
   function audio(){
@@ -170,15 +201,16 @@ export function initSinging({device,hasKey,setup,warn}){
     if(a>=match.end||b<=match.start)return [0,0];
     return [a<=match.start?0:mapTime(match,a),b>=match.end?take.buffer.duration:Math.min(take.buffer.duration,mapTime(match,b)+match.hop)];
   }
-  function play(mine){
-    const id=mine?'playTake':'playRef',pause=$(id).classList.contains('playing');
+  function play(mine,preview=false){
+    const id=preview?'playGuide':mine?'playTake':'playRef',pause=$(id).classList.contains('playing');
     stop();if(pause)return;
-    const source=mine?take:ref,context=audio();
-    let [a,b]=mine?takeRange():selection||[0,ref.buffer.duration];
+    const buffer=preview?guide.current():(mine?take:ref).buffer,context=audio();
+    let [a,b]=mine?takeRange():selection||[0,buffer.duration];
+    b=Math.min(buffer.duration,b);
     if(!selection&&mark>0&&mark<total()-.1)a=mine?mapTime(match,mark):mark;
     if(b-a<.02)return say('选区不在这次演唱范围内，请清除选区或选择有演唱的位置。',true);
     const s=playing=context.createBufferSource();
-    s.buffer=source.buffer;s.connect(context.destination);
+    s.buffer=buffer;s.connect(context.destination);
     const loop=$('songLoop').checked;
     if(loop){s.loop=true;s.loopStart=a;s.loopEnd=b;}
     s.onended=()=>{if(playing===s){stop();screen(mark);}};
@@ -194,18 +226,25 @@ export function initSinging({device,hasKey,setup,warn}){
   }
   $('playRef').onclick=()=>play(false);
   $('playTake').onclick=()=>play(true);
-  $('songLoop').onchange=()=>{if(playing){const mine=$('playTake').classList.contains('playing');stop();play(mine);}};
+  $('playGuide').onclick=()=>play(false,true);
+  $('songLoop').onchange=()=>{if(playing){
+    const mine=$('playTake').classList.contains('playing'),preview=$('playGuide').classList.contains('playing');
+    stop();play(mine,preview);
+  }};
   $('songRec').onclick=()=>{
     if(finish){finish();return;}
     task(async signal=>{
-      const [a,b]=ref?(selection||[0,ref.buffer.duration]):[0,MAX_SECONDS];
+      const context=audio(),backing=await guide.recording(signal);
+      const [a,b]=ref?(selection||[0,ref.buffer.duration]):[0,backing?.duration||MAX_SECONDS];
       if(b-a<.3)throw Error('请至少选取 0.3 秒。');
+      if(backing&&a>=backing.duration)throw Error('选区超出伴奏时长，请检查伴奏版本。');
       say('正在连接麦克风，请戴好耳机…');
-      const recording=await capture(audio(),device(),ref&&$('monitorRef').checked?ref.buffer:null,a,b,signal,
+      const recording=await capture(context,device(),backing,a,b,signal,
         done=>{finish=()=>{finish=null;buttons();done();};buttons();},
         elapsed=>{say('录制中  '+stamp(elapsed)+'  ·  点击结束录制后自动分析');screen(a+elapsed);});
       finish=null;buttons();
       const item=await track(recording,false,signal);
+      item.captured=true;
       const end=Math.min(b,a+item.buffer.duration);
       const interval=ref&&(selection||end<b-.35)?[a,end]:null;
       await apply(ref,item,interval,signal);
@@ -217,7 +256,7 @@ export function initSinging({device,hasKey,setup,warn}){
     const link=document.createElement('a');
     link.download='我的演唱-'+Date.now()+'.wav';
     link.href=URL.createObjectURL(new Blob([wave(mono(take.buffer))],{type:'audio/wav'}));
-    link.click();setTimeout(()=>URL.revokeObjectURL(link.href),10000);
+    link.click();take.exported=true;setTimeout(()=>URL.revokeObjectURL(link.href),10000);
   };
   function historyRows(items){
     const song=ref?.digest,rows=$('songRows');
@@ -270,12 +309,13 @@ export function initSinging({device,hasKey,setup,warn}){
   };
   $('resetSong').onclick=()=>{
     stop();ref=take=match=scope=selection=null;mark=0;saved=false;
+    guide.reset();details.change(null);
     $('songFeedback').hidden=true;write('songFeedback','');$('songTrend').open=false;
     $('transpose').value='0';$('octave').value='auto';$('refKind').value='mix';
     paint();historyRows();say(empty);
   };
   $('songHelp').onclick=()=>$('songGuide').showModal();
-  window.addEventListener('pagehide',()=>{job?.abort();stop();ctx?.close().catch(()=>{});});
+  window.addEventListener('pagehide',()=>{job?.abort();details.cancel();stop();ctx?.close().catch(()=>{});});
   return {
     enter(){
       if(active())return;

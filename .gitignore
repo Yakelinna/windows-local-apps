@@ -26,6 +26,8 @@
 *.webm
 *.mp4
 *.aac
+*.lrc
+music-library.json
 **/学习记录/
 **/歌唱记录/
 **/书架/
