@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+<defs><linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#414c78"/><stop offset="1" stop-color="#172139"/></linearGradient></defs>
+<rect x="4" y="4" width="248" height="248" rx="65" fill="url(#sky)"/>
+<rect x="48" y="48" width="70" height="70" rx="20" fill="#b8a4ff"/>
+<rect x="138" y="48" width="70" height="70" rx="20" fill="#f4f3ff"/>
+<rect x="48" y="138" width="70" height="70" rx="20" fill="#f4f3ff"/>
+<rect x="138" y="138" width="70" height="70" rx="20" fill="#80dbb7"/>
+</svg>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>页间 · EPUB 阅读器</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="epub.js" defer></script>
+  <script src="library.js" defer></script>
+  <script src="reader.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="书库侧栏">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <div>
+          <div class="brand-name">页间</div>
+          <div class="brand-caption">EPUB 阅读器</div>
+        </div>
+      </div>
+
+      <div class="folder-controls">
+        <div class="sidebar-heading">
+          <span>本地文件夹</span>
+          <button id="refresh-library" type="button" class="icon-button small" aria-label="刷新书库" title="刷新书库" disabled>
+            <span class="icon icon-refresh" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="folder-information">
+          <span class="icon icon-folder" aria-hidden="true"></span>
+          <span id="folder-name">尚未选择文件夹</span>
+        </div>
+        <button type="button" class="button sidebar-import" data-choose-folder>
+          <span class="icon icon-plus" aria-hidden="true"></span>选择文件夹
+        </button>
+      </div>
+
+      <div class="sidebar-shelf">
+        <button id="show-library" type="button" class="sidebar-library">
+          <span class="icon icon-shelf" aria-hidden="true"></span>
+          <span>全部图书</span><span id="folder-count" class="shelf-count">0</span>
+        </button>
+        <label class="sidebar-filter">
+          <span class="icon icon-search" aria-hidden="true"></span>
+          <input id="library-filter" type="search" placeholder="搜索书库" aria-label="按书名、作者或文件名筛选" autocomplete="off">
+        </label>
+        <nav id="sidebar-books" class="sidebar-books" aria-label="书库图书"></nav>
+      </div>
+    </aside>
+    <button id="sidebar-close" type="button" class="sidebar-scrim" aria-label="关闭书库侧栏" tabindex="-1"></button>
+
+    <main class="workspace">
+      <button id="sidebar-toggle" type="button" class="icon-button mobile-menu" aria-label="打开书库侧栏" aria-controls="sidebar" aria-expanded="false">
+        <span class="icon icon-sidebar" aria-hidden="true"></span>
+      </button>
+
+      <section id="library-view" class="library-view" aria-labelledby="library-title">
+        <header class="library-header">
+          <div>
+            <h1 id="library-title">本地书库</h1>
+            <p id="library-summary" class="library-summary">浏览文件夹里的 EPUB 图书</p>
+          </div>
+        </header>
+
+        <div id="library-empty" class="library-empty">
+          <div class="books-illustration" aria-hidden="true">
+            <i class="illustration-dot dot-one"></i><i class="illustration-dot dot-two"></i><i class="illustration-dot dot-three"></i>
+            <i class="illustrated-book back-book"></i><i class="illustrated-book middle-book"></i>
+            <i class="illustrated-book front-book"><i class="book-detail"></i><i class="book-ribbon"></i></i>
+          </div>
+          <div class="empty-message">
+            <h2 id="library-empty-title">添加本地图书</h2>
+            <p id="library-empty-copy">选择存放 EPUB 的文件夹，即可浏览并打开其中的图书。</p>
+            <button type="button" class="button primary-button" data-choose-folder>
+              <span class="icon icon-folder" aria-hidden="true"></span>选择文件夹
+            </button>
+          </div>
+        </div>
+        <div id="library-grid" class="library-grid" aria-label="图书列表"></div>
+      </section>
+
+      <section id="reader-view" class="reader-view" aria-label="正文与检索" hidden>
+        <header class="reader-toolbar">
+          <button type="button" class="icon-button reader-back" data-library-back aria-label="返回书库" title="返回书库">
+            <span class="icon icon-left" aria-hidden="true"></span>
+          </button>
+          <div class="reader-book-heading">
+            <h1 id="reader-book-title"></h1>
+            <p id="reader-author" class="reader-author"></p>
+          </div>
+          <div class="reader-actions" aria-label="阅读工具">
+            <div class="font-controls" aria-label="字号">
+              <button id="decrease-font" type="button" class="icon-button font-button" aria-label="缩小字号" title="缩小字号">A−</button>
+              <button id="increase-font" type="button" class="icon-button font-button" aria-label="放大字号" title="放大字号">A+</button>
+            </div>
+            <div class="panel-shortcuts">
+              <button type="button" class="icon-button" data-panel="toc" aria-label="目录" aria-controls="reader-panel" title="目录"><span class="icon icon-list" aria-hidden="true"></span></button>
+              <button type="button" class="button search-shortcut" data-panel="search" aria-label="搜索全书" aria-controls="reader-panel" title="搜索全书（Ctrl+F）"><span class="icon icon-search" aria-hidden="true"></span><span class="tool-label">搜索</span></button>
+              <button type="button" class="icon-button" data-panel="bookmarks" aria-label="书签列表" aria-controls="reader-panel" title="书签列表"><span class="icon icon-bookmark" aria-hidden="true"></span></button>
+            </div>
+            <button id="copy-selection" type="button" class="button copy-button" title="复制选中文本" aria-label="复制选中文本" disabled>
+              <span class="icon icon-copy" aria-hidden="true"></span><span class="tool-label">复制</span>
+            </button>
+            <button id="add-bookmark" type="button" class="button bookmark-button" title="添加书签" aria-label="添加书签">
+              <span class="icon icon-bookmark-add" aria-hidden="true"></span><span class="tool-label">加书签</span>
+            </button>
+          </div>
+        </header>
+
+        <div class="reader-body">
+          <div class="reader-main">
+            <div id="chapter-scroll" class="chapter-scroll" tabindex="0" role="region" aria-label="全书正文">
+              <article id="chapter-content" class="chapter-content"></article>
+            </div>
+            <footer class="reader-footer" aria-label="当前位置">
+              <p id="reader-position" class="reader-position"></p>
+            </footer>
+          </div>
+
+          <aside id="reader-panel" class="reader-panel" aria-label="阅读辅助工具" hidden>
+            <div class="reader-panel-nav">
+              <div class="panel-tabs" aria-label="阅读辅助工具">
+                <button type="button" class="panel-tab" data-panel="toc" aria-controls="panel-toc">目录</button>
+                <button type="button" class="panel-tab" data-panel="search" aria-controls="panel-search">搜索</button>
+                <button type="button" class="panel-tab" data-panel="bookmarks" aria-controls="panel-bookmarks">书签</button>
+              </div>
+              <button id="panel-close" type="button" class="icon-button small" aria-label="关闭面板" title="关闭面板"><span class="icon icon-close" aria-hidden="true"></span></button>
+            </div>
+
+            <div class="panel-view" id="panel-toc" data-panel-view="toc" hidden>
+              <nav id="toc-list" aria-label="目录"></nav>
+            </div>
+            <div class="panel-view" id="panel-search" data-panel-view="search" hidden>
+              <form id="search-form" class="search-form" role="search">
+                <input id="search-input" type="search" placeholder="搜索全书正文" aria-label="搜索全书正文" autocomplete="off" maxlength="240" required>
+                <button type="submit" class="button primary-button" aria-label="搜索">搜索</button>
+              </form>
+              <p id="search-summary" class="search-summary" aria-live="polite"></p>
+              <div id="search-results" aria-label="搜索结果"></div>
+            </div>
+            <div class="panel-view" id="panel-bookmarks" data-panel-view="bookmarks" hidden>
+              <div id="bookmarks-list" aria-label="书签列表"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <input id="folder-input" type="file" webkitdirectory multiple hidden>
+  <div id="status" class="status" role="status" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>

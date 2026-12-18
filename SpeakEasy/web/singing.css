@@ -1,0 +1,56 @@
+@media(max-width:1120px){.brand span{display:none}.modes button{padding:0 14px}}
+@media(min-width:761px) and (max-width:910px){.modes{left:45%}.modes button{padding:0 10px;gap:5px}}
+@media(max-width:760px){.modes button{padding:0 10px;font-size:13px}}
+@media(max-width:425px){.modes button svg{display:none}.modes button{padding:0 9px}}
+.shell.isSong{height:auto;justify-content:flex-start;padding-bottom:20px}
+.isSong>main,.isSong>footer{display:none}
+.isSong header{height:82px;flex:none;min-height:82px}
+#songStudio{display:grid;gap:15px;font-size:14px;min-width:0}
+.sg-files,.sg-results{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:15px}
+.sg-box{background:#fff;border-radius:21px;border:1px solid #e4e3f2;padding:18px 22px;box-shadow:0 3px 18px #392c7610;min-width:0}
+.sg-file,.sg-row,.sg-row label,.sg-tag{display:flex;align-items:center;gap:12px}
+.sg-file{padding:16px 19px}
+.sg-file>div{flex:1;min-width:0}
+.sg-file>div>*{display:block;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.sg-file strong{font-size:15px}
+.sg-file p,.sg-row label,.sg-row output,.sg-foot,.sg-bottom,#songQuality,#songRows{font-size:12.5px;color:#71738b}
+.sg-tag{width:42px;height:42px;flex:none;border-radius:14px;background:#eeebff;color:#7154e2;justify-content:center}
+.sg-tag svg{width:23px;height:23px}
+#takeDrop .sg-tag{background:#e5f5ff;color:#2984cf}
+.sg-file.hover{border-color:#8069ff;background:#f4f2ff}
+.sg-row{flex-wrap:wrap}
+.sg-row h2{font-size:16px;margin-right:auto}
+.sg-row label{gap:6px}
+.sg-row input{margin:0;accent-color:#7556e6}
+#songStudio .link{font-size:13px;gap:4px}
+.sg-btn,#songStudio select{border-radius:11px;padding:8px 12px;background:#f3f1ff;color:#5945bc;font-size:13px;font-weight:600}
+.sg-btn svg{width:16px;height:16px}
+.sg-btn:hover{background:#e9e6fc}
+.sg-main,.sg-main:hover,.sg-player .playing{color:white;background:linear-gradient(120deg,#8267ff,#6446e8)}
+#songRec.recording{background:#de455f}
+#songStudio :disabled{opacity:.45}
+#songStudio select{border:1px solid #e7e6f1;background:#fafaff;font-weight:400;padding:6px;color:#51516e}
+.sg-heading{padding-bottom:12px;border-bottom:1px solid #efedf6}
+#pitchView{margin-block:8px 10px}
+.sg-player{padding-top:12px;border-top:1px solid #efedf6}
+.sg-player output{margin-right:auto;font-variant-numeric:tabular-nums}
+.sg-player label{cursor:pointer}
+.sg-progress{margin-top:10px;color:#716e8a;font-size:12.5px;justify-content:space-between}
+.sg-progress span{flex:1;overflow-wrap:anywhere}
+.sg-progress .error{color:#b52b49}
+.sg-title{margin-bottom:11px}
+.sg-bottom{justify-content:space-between;padding:0 5px}
+.sg-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sg-metrics span{padding:10px 12px;background:#f7f7fe;border-radius:13px;color:#72748f;font-size:12px}
+.sg-metrics strong{display:block;font-size:20px;color:#433f67;line-height:1.4;font-weight:600}
+#songQuality,.sg-foot,#songTrend{margin-top:10px}
+#songTrend summary{font-size:13px;color:#6854ca;cursor:pointer}
+#songRows p{padding-top:6px}
+#songIssues{display:grid;gap:6px;max-height:162px;overflow:auto;color:#5d607b;font-size:13px}
+#songIssues button{background:#faf9fe;justify-content:space-between;padding:9px 12px;border-radius:11px;color:#545174;font-variant-numeric:tabular-nums}
+#songIssues button:hover{background:#f2efff}
+#songIssues strong{color:#b84465}
+#songFeedback{background:#f5f3ff;padding:14px;margin-top:10px;white-space:pre-line;color:#413c6e;border-radius:12px;line-height:1.8}
+#songGuide p{margin-top:12px;font-size:14px;color:#565571;line-height:1.8}
+@media(max-width:980px){.sg-file{padding:14px;gap:7px}.sg-tag{display:none}.sg-metrics span{padding:9px}.sg-player{gap:9px}}
+@media(max-width:760px){.isSong header{height:auto}.sg-files,.sg-results{grid-template-columns:minmax(0,1fr)}.sg-heading h2{width:100%}.sg-box{padding:14px}.sg-player output{width:100%;order:-1}}

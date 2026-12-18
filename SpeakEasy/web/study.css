@@ -1,0 +1,73 @@
+#archive{width:min(932px,95vw);height:min(735px,94vh);padding:25px 28px 24px}
+#archive[open]{display:flex;flex-direction:column}
+#archive .dialogtitle{margin-bottom:13px}
+.check{display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;margin-top:10px}
+.check input{appearance:auto;accent-color:var(--violet);width:16px;height:16px;margin:0;cursor:pointer}
+#setup .keyrow:nth-of-type(4){margin-top:14px}
+#setup{width:min(466px,94vw);padding:22px 26px}
+#setup .note{margin-top:12px;padding:11px 14px}
+#setup .dialogbuttons{margin-top:15px}
+#setup .fine{margin:5px 0 9px}
+#forget{margin-left:6px}
+.topright{gap:8px}
+#history{color:#5545ba}
+#journalNote.retrying{color:#935006;font-weight:600}
+#credentials{font-size:12.5px}
+.archiveSettings,.libraryHead,.reportState,.recordMeta{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.archiveSettings{padding:15px 18px;border-radius:15px;background:#f5f3ff;margin-bottom:20px}
+.archiveSettings .check{font-size:14px;font-weight:600;margin:0}
+.archiveSettings p{margin:4px 0 0 24px}
+.archiveSettings a{white-space:nowrap}
+.archiveGrid{flex:1;min-height:0;display:grid;grid-template-columns:221px minmax(0,1fr);gap:25px}
+#archive aside{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);padding-right:16px}
+.libraryHead{height:36px;margin-bottom:8px;font-size:14px;color:#696d84;padding-left:11px}
+#recordList{overflow-y:auto;scrollbar-width:thin;padding-right:3px}
+.entry{align-items:stretch;flex-direction:column;width:100%;gap:3px;padding:12px 13px;text-align:left;border-radius:14px;color:#555775;margin-bottom:6px}
+.entry strong,.entry small,#recordTitle{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.entry small,#recordInfo,.reportState{font-size:12px;color:#71748b;font-variant-numeric:tabular-nums}
+.entry:hover{background:#f9f8ff}
+.entry[aria-pressed=true]{background:#eeebff;color:#5a43d6}
+.entry[aria-pressed=true] small{color:#6c64a1}
+#recordPane,#recordFull{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1}
+#recordFull .tabs{min-height:51px;padding:0;gap:26px;flex:none}
+#recordFull .tabs button{font-size:14px}
+#recordFull .tabs{gap:clamp(13px,2.1vw,26px);overflow-x:auto}
+#recordFull .tabs button,#detailSend{white-space:nowrap}
+.recordMeta{padding:6px 3px 7px 0}
+.recordMeta>div{min-width:0}
+#recordTitle{margin:0 0 5px;font-size:18px}
+#recordContent{flex:1;padding:8px 14px 16px 0;overflow-y:auto}
+#recordContent h3{margin:13px 0 9px;font-size:16px}
+#recordContent p{font-size:14px;line-height:1.85;margin:8px 0;color:#50516a;white-space:pre-wrap}
+#recordContent .line p{margin-top:2px}
+#recordContent .line{margin-top:14px}
+#recordContent .fine,#recordContent .original{font-size:13px;color:#777990;margin:13px 0}
+#recordContent .card{padding:13px 0}
+#recordContent .card h3{margin:4px 0}
+#recordContent .drill{font-size:15px}
+#recordContent .drill strong{font-weight:550}
+#recordContent .drill small{font-size:13px;margin-bottom:5px;line-height:1.7}
+.reportState{border-top:1px solid var(--line);padding:14px 0 0}
+#archiveError{color:#ac3946;font-size:13px;margin-top:8px}
+#switchMic{padding:9px 8px}
+.options:has(#switchMic:not([hidden])) .select{display:none}
+.studio:has(#switchMic:not([hidden])) .scene .chev{display:none}
+#cards .card{padding:16px 2px}
+#cards .drill{margin-top:9px}
+#cards .card h3{font-size:18px;margin-bottom:5px}
+#cards .drill small{display:none}
+#cards .card p+p{margin-top:10px}
+#cards .card .link{margin-top:18px}
+#captionPanel .empty{padding-top:12%}
+#captionPanel:has(#captionEmpty:not([hidden])) #words{padding-top:0}
+@media(max-width:1110px){#keyState{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}#credentials{padding:10px}#history{padding:8px 11px}}
+@media(max-width:900px){.archiveGrid{grid-template-columns:185px minmax(0,1fr);gap:17px}.modes button{padding:0 14px}.topright{gap:5px}}
+@media(max-width:720px){
+#archive{padding:17px 16px}.archiveGrid{display:flex;flex-direction:column;gap:7px}.libraryHead{display:none}
+#archive aside{border:0;flex:none;padding:0}#recordList{display:flex;overflow-x:auto;gap:6px}
+.entry{flex:none;width:159px;padding:7px 10px;font-size:13px}.entry small{font-size:11px}
+.archiveSettings{padding:10px 14px;margin-bottom:12px;flex-direction:column;gap:6px;align-items:flex-start}
+.archiveSettings p{font-size:12px;line-height:1.45;margin-left:0}
+#recordFull .tabs{min-height:40px;gap:20px}.recordMeta{padding-top:0}
+#recordTitle{font-size:16px}#recordInfo{font-size:11px}.brand{gap:7px}
+}

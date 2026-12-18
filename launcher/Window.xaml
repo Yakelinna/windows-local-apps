@@ -1,0 +1,102 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="我的应用" Width="490" SizeToContent="Height" ResizeMode="CanMinimize"
+        WindowStartupLocation="CenterScreen" Background="#F5F6FA" FontFamily="Microsoft YaHei UI"
+        Foreground="#21243A" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <Style x:Key="tile" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Foreground" Value="#20243A"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border x:Name="Box" CornerRadius="18" BorderBrush="#E2E5EF" BorderThickness="1.2" Background="White" Padding="19,18">
+              <Grid>
+                <ContentPresenter VerticalAlignment="Center" Margin="0,0,42,0"/>
+                <Path VerticalAlignment="Center" HorizontalAlignment="Right" Stroke="{TemplateBinding Tag}"
+                      StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                      Data="M 1,8 H 16 M 10,2 L 16,8 10,14"/>
+              </Grid>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="BorderBrush" Value="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}"/>
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Box" Property="BorderBrush" Value="#665BDB"/>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="#EDF0F7"/>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Box" Property="Opacity" Value="0.58"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="name" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="19"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="caption" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="#62687C"/>
+      <Setter Property="Margin" Value="0,4,0,0"/>
+    </Style>
+  </Window.Resources>
+  <StackPanel Margin="22,20,22,18">
+    <Grid Margin="3,0,3,17">
+      <TextBlock FontSize="22" FontWeight="SemiBold">我的应用</TextBlock>
+      <Button Name="Folder" Cursor="Hand" HorizontalAlignment="Right" Foreground="#5B647D"
+              VerticalAlignment="Center" Padding="5" AutomationProperties.Name="打开应用文件夹">
+        <Button.Template>
+          <ControlTemplate TargetType="Button">
+            <Border Background="Transparent" Padding="3,6">
+              <StackPanel Orientation="Horizontal">
+                <Path Stroke="{TemplateBinding Foreground}" StrokeLineJoin="Round" StrokeThickness="1.4"
+                      Data="M 1,3 Q 1,2 2,2 L 7,2 9,4 16,4 Q 17,4 17,5 V 14 Q 17,15 16,15 H 2 Q 1,15 1,14 Z M 1,7 H 17"
+                      Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock Text="打开文件夹" FontSize="12"/>
+              </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True"><Setter Property="Foreground" Value="#5744CA"/></Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Button.Template>
+      </Button>
+    </Grid>
+    <Button Name="Voice" Style="{StaticResource tile}" AutomationProperties.Name="打开声伴口语与唱歌练习" ToolTip="按 1 打开声伴">
+      <Button.Tag><SolidColorBrush Color="#7962EA"/></Button.Tag>
+      <StackPanel Orientation="Horizontal">
+        <Border Width="58" Height="58" CornerRadius="16">
+          <Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#A28AFF" Offset="0"/><GradientStop Color="#5942D9" Offset="1"/>
+          </LinearGradientBrush></Border.Background>
+          <Path Stroke="White" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                Data="M 12,26 v 6 M 20.5,20 v 17 M 29,13 v 32 M 37.5,21 v 17 M 46,25 v 7"/>
+        </Border>
+        <StackPanel VerticalAlignment="Center" Margin="17,0,0,0">
+          <TextBlock Style="{StaticResource name}">声伴</TextBlock>
+          <TextBlock Style="{StaticResource caption}">英语口语陪练 · 唱歌与音准分析</TextBlock>
+        </StackPanel>
+      </StackPanel>
+    </Button>
+    <Button Name="Reader" Style="{StaticResource tile}" Margin="0,12,0,0" AutomationProperties.Name="打开页间电子书阅读器" ToolTip="按 2 打开页间">
+      <Button.Tag><SolidColorBrush Color="#387762"/></Button.Tag>
+      <StackPanel Orientation="Horizontal">
+        <Border Width="58" Height="58" CornerRadius="16" Background="#284E3E">
+          <Path Stroke="#FFF6DF" StrokeThickness="2.25" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                Data="M 29,18 L 13,15 13,39 29,42 45,39 45,15 Z M 29,18 V 42 M 19,25 L 24,26 M 19,31 L 24,32 M 34,26 L 39,25 M 34,32 L 39,31"/>
+        </Border>
+        <StackPanel VerticalAlignment="Center" Margin="17,0,0,0">
+          <TextBlock Style="{StaticResource name}">页间</TextBlock>
+          <TextBlock Style="{StaticResource caption}">电子书阅读器 · 本地 EPUB 书架</TextBlock>
+        </StackPanel>
+      </StackPanel>
+    </Button>
+    <TextBlock FontSize="12" Foreground="#737A90" HorizontalAlignment="Center" Margin="0,16,0,0">按 1 打开声伴　　 按 2 打开页间</TextBlock>
+  </StackPanel>
+</Window>

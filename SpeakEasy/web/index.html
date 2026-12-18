@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>声伴 · 口语与唱歌练习</title>
+<link rel="icon" href="/favicon.ico" type="image/x-icon"
+      sizes="16x16 20x20 24x24 28x28 30x30 32x32 36x36 40x40 42x42 44x44 48x48 56x56 60x60 64x64 72x72 80x80 84x84 96x96 112x112 128x128 144x144 160x160 192x192 224x224 256x256">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="memory.css">
+<link rel="stylesheet" href="singing.css">
+<link rel="stylesheet" href="pitch-chart.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg class="sprites" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="historyIcon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1.5 7M3 4v6h6m3-3v5l3.5 2"/></symbol>
+<symbol id="folderIcon" viewBox="0 0 24 24"><path d="M2 7a2 2 0 0 1 2-2h5l2 2h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2ZM2 11h20"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5 10.5a7 7 0 0 0 14 0M12 18v4M9 22h6"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 3l18 18M9 5a3 3 0 0 1 6 0v6M9 9v2a3 3 0 0 0 4 3M5 11a7 7 0 0 0 12 5m2-3v-2M12 18v4M9 22h6"/></symbol>
+<symbol id="headphones" viewBox="0 0 24 24"><path d="M3 15v-3a9 9 0 0 1 18 0v3"/><rect x="3" y="12" width="4.8" height="8.3" rx="2.1"/><rect x="16.2" y="12" width="4.8" height="8.3" rx="2.1"/></symbol>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M2 10v4M6 7v10M10 3v18M14 6v12M18 9v6M22 10v4"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><path d="M14 13.9a6 6 0 1 0-4-4L3 17v4h4v-2.8h3v-2.5Z"/><circle cx="16" cy="8" r=".9"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h8m6 0h4"/><circle cx="10" cy="7" r="3"/><circle cx="14" cy="17" r="3"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M9 17V5l12-2v12M9 9l12-2"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="18" cy="15.5" rx="3" ry="2.5"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 14v5a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M7 4h10a4 4 0 0 1 4 4v6a4 4 0 0 1-4 4h-6l-5.5 3v-3.25A4 4 0 0 1 3 14V8a4 4 0 0 1 4-4Z"/><path d="M8 9h8m-8 4h5"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+<symbol id="next" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+<symbol id="refresh" viewBox="0 0 24 24"><path d="M20 10A8.3 8.3 0 0 0 5 7.5L3 10m0-5v5h5m-4 4a8.3 8.3 0 0 0 15 2.5l2-2.5m0 5v-5h-5"/></symbol>
+<symbol id="speed" viewBox="0 0 24 24"><path d="M3.5 18a10 10 0 1 1 17 0Z M12 14l4-6"/><circle cx="12" cy="14" r="1"/></symbol>
+<symbol id="sparkle" viewBox="0 0 24 24"><path d="m10 4 2.2 6.8L19 13l-6.8 2.2L10 22l-2.2-6.8L1 13l6.8-2.2ZM19 2v6m-3-3h6"/></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Zm-4 9 3 3 5-5"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+<symbol id="stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3" stroke="none" fill="currentColor"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="m3 9 4 0 5-5v16l-5-5H3zm13 0q3 3 0 6m3-9q6 6 0 12"/></symbol>
+</svg>
+<div class="shell">
+<header>
+  <div class="brand"><img src="logo.svg" width="39" height="39" alt=""><strong>声伴</strong><span>口语与唱歌练习</span></div>
+  <nav class="modes" aria-label="练习模式">
+    <button id="liveMode" aria-pressed="true"><svg><use href="#headphones"/></svg>实时对话</button>
+    <button id="soloMode" aria-pressed="false"><svg><use href="#wave"/></svg>发音跟练</button>
+    <button id="songMode" aria-pressed="false"><svg><use href="#music"/></svg>唱歌练习</button>
+  </nav>
+  <div class="topright">
+    <button id="history" class="key" aria-label="学习记录"><svg><use href="#historyIcon"/></svg>学习记录</button>
+    <button id="credentials" class="key"><svg><use href="#key"/></svg><span id="keyState">配置密钥</span></button>
+    <button class="icon" id="settings" aria-label="练习设置" title="练习设置"><svg><use href="#gear"/></svg></button>
+  </div>
+</header>
+<main>
+<section class="studio panel" aria-label="语音练习">
+  <div class="bar">
+    <label class="select scene"><svg><use href="#chat"/></svg><span id="sceneName">日常闲聊</span><svg class="chev"><use href="#down"/></svg>
+      <select id="scene" aria-label="练习场景">
+        <option value="daily">日常闲聊</option><option value="cafe">咖啡店点单</option><option value="travel">旅行问路</option>
+        <option value="office">职场交流</option><option value="interview">模拟面试</option><option value="custom">自定义话题…</option>
+      </select>
+    </label>
+    <button id="memoryOpen" aria-haspopup="dialog" aria-controls="memoryDialog" aria-describedby="memoryNotice">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21h13V3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2Zm-2-2a2 2 0 0 1 2-2h13M10 3v8l2.5-2 2.5 2V3"/></svg>
+      对话记忆<span id="memoryState"></span>
+    </button>
+    <span class="time"><svg><use href="#clock"/></svg><span id="time">00:00</span></span>
+  </div>
+  <div class="middle">
+    <div class="visual"><canvas id="orb" aria-hidden="true"></canvas></div>
+    <h1 id="status" aria-live="polite">准备好开口了吗？</h1>
+    <div class="sample"><span id="prompt" lang="en"></span><button id="shuffle" class="icon" aria-label="换一句" title="换一句"><svg><use href="#refresh"/></svg></button></div>
+    <div id="actions">
+      <button class="primary start" id="start" disabled><svg><use href="#mic"/></svg><span id="startText">开始对话</span></button>
+      <button class="mute" id="silence" title="静音" aria-label="静音" aria-pressed="false" hidden><svg><use href="#mic"/></svg></button>
+      <button class="primary end" id="end" hidden><svg><use href="#stop"/></svg><span id="endText">结束对话</span></button>
+    </div>
+    <div class="activity">
+      <span id="hint">点击开始后开麦，随时可以插话</span>
+      <button class="link" id="saved" hidden></button>
+      <button class="link" id="play" hidden><svg><use href="#sound"/></svg>点击恢复声音</button>
+    </div>
+    <p id="memoryNotice">开启记忆时，GPT-Live 会收到手填背景和最近 4 场摘要</p>
+  </div>
+  <div class="options">
+    <button id="switchMic" class="link" hidden><svg><use href="#mic"/></svg>切换麦克风</button>
+    <label class="select"><svg><use href="#wave"/></svg><span id="voiceName">Gleam · 美式女声</span><svg class="chev"><use href="#down"/></svg>
+      <select aria-label="陪练音色" id="voice">
+        <option value="gleam">Gleam · 美式女声</option><option value="meridian">Meridian · 美式男声</option>
+        <option value="halo">Halo · 英式女声</option><option value="vesper">Vesper · 英式男声</option>
+      </select>
+    </label>
+    <label class="select" id="paceWrap"><svg><use href="#speed"/></svg><span id="paceName">自然语速</span><svg class="chev"><use href="#down"/></svg>
+      <select aria-label="陪练语速" id="pace"><option value="slow">放慢语速</option><option selected value="natural">自然语速</option><option value="fast">偏快语速</option></select>
+    </label>
+  </div>
+</section>
+<section class="notes panel" aria-label="练习记录">
+  <div class="tabs">
+    <button id="captions" aria-pressed="false"><svg><use href="#chat"/></svg>对话字幕</button>
+    <button id="reviews" aria-pressed="true"><svg><use href="#sparkle"/></svg><span id="reviewLabel">通话复盘</span><span id="count" hidden>0</span></button>
+  </div>
+    <div class="switchrow">
+      <div><strong id="autoLabel">通话后分析原声</strong><small id="autoDetail">GPT-6.3 Astra · 结束后统一分析</small></div>
+      <button id="auto" role="switch" aria-label="通话后分析原声" aria-checked="true"><span></span></button>
+    </div>
+  <div id="reviewPanel">
+    <div id="queue" role="status" hidden></div>
+    <div id="empty" class="empty">
+      <svg viewBox="0 0 180 130" class="paper" aria-hidden="true">
+        <ellipse cx="91" cy="111" rx="48" ry="5" fill="#eeedfa"/>
+        <g transform="rotate(-14 79 66)"><rect x="42" y="20" width="77" height="82" rx="13" fill="#e6e2ff" stroke="#bcb3ff" stroke-width="1.5"/>
+        <path d="M56 35h25m-25 10h39" stroke="#c3b8fd" stroke-linecap="round" stroke-width="4"/></g>
+        <g transform="rotate(9 97 70)"><rect x="61" y="32" width="79" height="74" rx="13" fill="#fdfcff" stroke="#afa0fd" stroke-width="1.6"/>
+        <path d="M79 60v6m7-10v14m7-19v24m7-28v32m7-24v16m7-21v26m7-18v10" stroke="#8b77ef" stroke-linecap="round" stroke-width="3.8"/>
+        <path d="M81 90h38" stroke="#dad5ff" stroke-linecap="round" stroke-width="4.5"/></g>
+        <path d="M138 10q1.8 12 12 13-10.2 1-12 13-1.5-12-12-13 10.5-1 12-13M35 71q1.5 9 9 10-7.5 1-9 10-1.5-9-9-10 7.5-1 9-10" fill="#a795ff"/>
+        <circle cx="153" cy="77" r="3" fill="#bdb4ff"/><circle cx="23" cy="53" r="2.5" fill="#d6ceff"/>
+      </svg>
+      <h2 id="emptyTitle">等你说第一句英语</h2>
+      <p id="emptyText">说完后稍停一下，这里会显示针对具体发音、重音或节奏的建议。</p>
+      <button id="example" class="link">查看点评示例<svg><use href="#next"/></svg></button>
+    </div>
+    <div id="cards" class="scroll" role="log" hidden></div>
+  </div>
+  <div id="captionPanel" hidden>
+    <div id="words" class="scroll" role="log"></div>
+    <div class="empty" id="captionEmpty"><svg class="big"><use href="#chat"/></svg><h2>对话开始后显示字幕</h2><p>字幕来自 GPT-Live 语音识别，可能与原话有出入。</p></div>
+  </div>
+</section>
+</main>
+<section id="songStudio" aria-label="唱歌练习" hidden>
+  <div class="sg-files">
+    <div class="sg-box sg-file" id="refDrop">
+      <span class="sg-tag"><svg><use href="#music"/></svg></span>
+      <div><strong id="refName">原唱参考</strong><p id="refDesc">导入歌曲或单独的人声轨</p></div>
+      <input type="file" hidden id="refFile" accept="audio/*,.flac,.m4a,.wav,.mp3,.ogg">
+      <button class="sg-btn" id="refChoose"><svg><use href="#upload"/></svg>导入原唱</button>
+    </div>
+    <div class="sg-box sg-file" id="takeDrop">
+      <span class="sg-tag"><svg><use href="#mic"/></svg></span>
+      <div><strong id="takeName">我的演唱</strong><p id="takeDesc">戴耳机跟唱，或导入清唱录音</p></div>
+      <input type="file" hidden id="takeFile" accept="audio/*,.flac,.m4a,.wav,.mp3,.ogg">
+      <button class="sg-btn" id="takeChoose">导入录音</button>
+      <button class="sg-btn sg-main" id="songRec"><svg><use href="#mic"/></svg><span>录制</span></button>
+    </div>
+  </div>
+  <div class="sg-box sg-analysis">
+    <div class="sg-row sg-heading">
+      <h2>音高对照</h2>
+      <select aria-label="原唱音源" id="refKind"><option value="mix">带伴奏 · 人声增强</option><option value="solo">纯人声 / 单旋律</option></select>
+      <label title="仅调整对比目标，不改变回放音调">对比移调<select id="transpose" aria-label="对比移调"></select></label>
+      <select aria-label="八度对照" id="octave"><option value="auto">自动匹配八度</option><option value="strict">严格按原调</option></select>
+      <button class="link" id="songDemo">试用示例</button>
+    </div>
+    <div id="pitchView"></div>
+    <div class="sg-row sg-player">
+      <button class="sg-btn" id="playRef">▶ 原唱</button><button class="sg-btn" id="playTake">▶ 我的演唱</button>
+      <output id="songTime">00:00 / 00:00</output>
+      <label><input id="songLoop" type="checkbox">循环</label>
+      <label><input id="monitorRef" type="checkbox" checked>录制时播放原唱</label>
+      <button class="link" id="saveAudio">导出录音</button>
+      <button class="link" id="resetSong">清空</button>
+    </div>
+    <div class="sg-row sg-progress"><span id="songStatus" role="status">可拖入 MP3、WAV 或 M4A，最长 10 分钟。优先使用纯人声，伴奏和和声可能影响判断。</span>
+      <button class="link" id="songCancel" hidden>取消</button>
+    </div>
+  </div>
+  <div class="sg-results">
+    <div class="sg-box">
+      <div class="sg-row sg-title"><h2>音准与练习记录</h2><button id="songSave" class="link">保存本次数据</button></div>
+      <div id="songMetrics" class="sg-metrics"></div>
+      <p id="songQuality"></p>
+      <details id="songTrend"><summary>同曲历史</summary><div id="songRows"></div></details>
+    </div>
+    <div class="sg-box">
+      <div class="sg-row sg-title"><h2>值得再听的片段</h2><button class="link" id="songCoach"><svg><use href="#sparkle"/></svg>请 Astra 点评</button></div>
+      <div id="songIssues"></div><div id="songFeedback" hidden></div>
+      <p class="sg-foot">点击点评并确认后，仅发送所选演唱和测量摘要，最多 60 秒，按 API 用量计费。</p>
+    </div>
+  </div>
+  <div class="sg-row sg-bottom"><span>音高分析在本机完成 · 原唱不上传 · 录音默认不落盘</span><button class="link" id="songHelp">怎么看音高图？</button></div>
+</section>
+<dialog id="songGuide">
+  <div class="dialogtitle"><h2>听懂两条音高线</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+  <p>先导入原唱，拖选一句，再戴耳机录制。也可以导入同一段的清唱。拖选图中片段后，分别点击两条音轨回放。</p>
+  <p>100 音分是一个半音。相差超过 50 音分且持续约四分之一秒的稳定音会被标出。颤音、滑音和个人演绎都可能造成差异，请结合听感判断。</p>
+  <p>自动匹配八度适合不同声部。若演唱整体降了两个半音，可把对比移调设为 −2。移调只改变参照线，不改变播放的音乐。</p>
+  <p>混音采用本机人声增强，无法完全去掉乐器和和声。用主唱独立音轨效果更好。没有可靠音高时，图中会留空。</p>
+  <p>「保存本次数据」只在本机保留曲目指纹和测量值。重新导入同一个原唱文件可查看同曲历史。原唱、演唱和点评都不会交给英语复盘对话。</p>
+</dialog>
+<footer><button class="link" id="journalNote"><svg><use href="#shield"/></svg><span id="journalHint" role="status">本机保存文字记录 · 不存录音</span></button>
+<button class="link" id="cost"><span id="modelLine">GPT-Live 1.1 与 GPT-6.3 Astra 分别计费</span><svg><use href="#info"/></svg></button></footer>
+</div>
+<div id="alert" role="alert" hidden><span id="alertText"></span><button aria-label="关闭提示" class="icon" id="dismiss"><svg><use href="#x"/></svg></button></div>
+<dialog id="memoryDialog" aria-labelledby="memoryTitle">
+  <div class="dialogtitle">
+    <h2 id="memoryTitle">对话记忆</h2>
+    <button class="icon" id="memoryDismiss" aria-label="关闭对话记忆"><svg><use href="#x"/></svg></button>
+  </div>
+  <div id="memoryLoading" role="status">正在读取本机记忆…</div>
+  <div id="memoryEditor" hidden>
+    <div class="memorySetting">
+      <div class="memoryLine">
+        <strong id="memorySwitchName">延续上次的话题</strong>
+        <button id="memoryEnabled" role="switch" aria-checked="true" aria-labelledby="memorySwitchName" aria-describedby="memoryPolicy"><span></span></button>
+      </div>
+      <p id="memoryPolicy"></p>
+    </div>
+    <div class="memoryLine">
+      <label class="field" for="memoryNote">长期背景</label>
+      <span class="memoryMeta" id="memoryCount">0 / 300</span>
+    </div>
+    <textarea id="memoryNote" maxlength="300" rows="3" autocomplete="off" spellcheck="false" aria-describedby="memoryCount" placeholder="例如，我在东京工作，喜欢徒步，想练习和同事轻松聊天。"></textarea>
+    <div class="memoryLine">
+      <h3>近期对话摘要</h3><span id="memoryScope" class="memoryMeta"></span>
+    </div>
+    <p id="memoryEmpty">还没有对话摘要。</p>
+    <ol id="memoryRecent"></ol>
+  </div>
+  <div id="memoryFeedback" role="status" hidden></div>
+  <div id="memoryFailure" role="alert" hidden><span id="memoryError"></span><button class="link" id="memoryRetry">重新读取</button></div>
+  <div class="dialogbuttons" id="memoryActions" hidden>
+    <button id="memoryForget" class="link" aria-haspopup="dialog">清除记忆</button>
+    <button id="memorySave" class="primary">保存设置</button>
+  </div>
+</dialog>
+<dialog id="memoryConfirmDialog" aria-labelledby="memoryConfirmTitle" aria-describedby="memoryConfirmText">
+  <h2 id="memoryConfirmTitle">清除全部对话记忆？</h2>
+  <p id="memoryConfirmText">手填背景和全部历史摘要都会删除，未保存的修改也会丢失。此操作无法撤销。对话原文、学习记录和报告都会保留。</p>
+  <div class="dialogbuttons">
+    <button id="memoryCancel" autofocus>取消</button>
+    <button id="memoryConfirm" class="primary">确认清除</button>
+  </div>
+</dialog>
+<dialog id="setup">
+  <div class="dialogtitle"><h2 id="setupTitle">练习设置</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+  <div class="keyrow"><label class="field" for="secret">OpenAI API Key</label><a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener noreferrer">获取项目密钥 ↗</a></div>
+  <input id="secret" type="password" placeholder="粘贴自己的项目密钥" autocomplete="off" maxlength="512" spellcheck="false">
+  <label class="check"><input type="checkbox" id="remember" checked>用当前 Windows 账户加密保存新密钥</label>
+  <div class="fine"><span id="memory">仅存于本次运行的服务内存。</span><button id="forget" class="link" hidden>清除临时密钥</button></div>
+  <div class="keyrow"><label class="field" for="device">麦克风</label><button class="link" id="findMics">授权并列出设备</button></div>
+  <select id="device"><option value="">系统默认麦克风</option></select>
+  <p class="fine" id="micHelp">授权时会短暂打开麦克风以识别设备，不录音、不上传。通话中也能切换。</p>
+  <div class="note" id="policy"></div>
+  <p id="formError" role="alert" hidden></p>
+  <div class="dialogbuttons"><button class="link billing">费用说明</button><button class="primary" id="save">完成</button></div>
+</dialog>
+<dialog id="micDialog">
+  <div class="dialogtitle"><h2>切换麦克风</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+  <label for="activeDevice" class="field">输入设备</label>
+  <select id="activeDevice"></select>
+  <p class="fine" id="activeMicHelp">切换后继续当前练习。建议说完一句再换，以免截断发音片段。</p>
+  <div class="dialogbuttons"><button class="link" id="refreshMics">刷新设备</button><button id="applyMic" class="primary">切换</button></div>
+</dialog>
+<dialog id="archive">
+  <div class="dialogtitle"><h2>学习记录</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+  <div class="archiveSettings">
+    <div><label class="check"><input type="checkbox" id="automatic">结束后交给 Codex 生成报告</label>
+    <p class="fine" id="archivePolicy">专用对话会读取本地字幕和发音点评，使用 Codex 额度。关闭后只在本机保存。</p></div>
+    <a id="threadLink" hidden>英语学习报告 ↗</a>
+  </div>
+  <div class="archiveGrid">
+    <aside><div class="libraryHead"><strong>全部练习</strong><button class="icon" id="allFiles" title="打开本地记录目录" aria-label="打开本地记录目录"><svg><use href="#folderIcon"/></svg></button></div>
+      <div id="recordList"></div>
+    </aside>
+    <section id="recordPane">
+      <div id="recordBlank" class="empty"><svg class="big"><use href="#historyIcon"/></svg><h2>开始积累练习记录</h2><p>一次练习结束后，可以在这里回看原话、详细分析和学习报告。</p></div>
+      <div id="recordFull" hidden>
+        <div class="recordMeta"><div><h3 id="recordTitle"></h3><small id="recordInfo"></small></div><button class="link" id="recordFiles"><svg><use href="#folderIcon"/></svg>查看文件</button></div>
+        <div class="tabs" id="recordTabs"><button data-view="report">学习报告</button><button id="detailTab" data-view="detail">语法与生词</button><button data-view="analysis">发音分析</button><button data-view="lines">对话原文</button></div>
+        <div id="recordContent" class="scroll"></div>
+        <div class="reportState"><span id="delivery"></span><button id="deliver" class="link">发送复盘</button><button id="detailSend" class="link" hidden>生成详细报告</button></div>
+      </div>
+    </section>
+  </div>
+  <p role="alert" id="archiveError" hidden></p>
+</dialog>
+<dialog id="topic">
+  <div class="dialogtitle"><h2 id="topicTitle">自定义话题</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+  <label for="subject" class="field" id="topicLabel">想和陪练聊什么？</label>
+  <input id="subject" maxlength="100" placeholder="例如，向新同事介绍我住的城市">
+  <div class="dialogbuttons"><span class="fine" id="topicInfo">话题会随对话发给 GPT-Live。</span><button class="primary" id="useTopic">使用话题</button></div>
+</dialog>
+<dialog id="demo">
+  <div class="dialogtitle"><h2>点评示例</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+  <p class="fine">以下为示例，实际建议取决于你的录音。</p>
+  <div id="demoCard"></div>
+</dialog>
+<dialog id="pricing">
+  <div class="dialogtitle"><h2>用量与费用</h2><button class="icon close" aria-label="关闭"><svg><use href="#x"/></svg></button></div>
+  <div id="usage" class="note"></div>
+  <h3>实时对话 · GPT-Live 1.1</h3>
+  <p>通过 WebRTC 连续收发语音。活跃时每分钟 $0.05，待机时 $0.02，按秒计费。说话唤醒，约 25 秒没有双方字幕后转待机。静音仍计费，练完请点结束。</p>
+  <h3>发音点评 · GPT-6.3 Astra</h3>
+  <p>实时对话在点结束后合并原声，最多发送一次。超过 6 分钟语音会从不同时段选取样本。发音跟练仍按每段分别发送。标准短上下文每百万输入 / 输出 token 为 $8 / $40。每分钟录音输入约 $0.0096，另计提示、推理和输出。</p>
+  <p>发音跟练只使用 Astra。实时通话时关掉原声分析开关会丢弃本次暂存语音。已送出的请求仍可能计费。所有金额为美元，实际用量和价格以 OpenAI 账单为准。</p>
+  <h3>学习报告 · Codex</h3><p>本地导出不额外请求 API。详细分析和简短点评在一次 Astra 请求中返回，输出越长费用越高。专用对话处理报告时使用自己的 Codex 额度，具体由 Codex 登录与计费方式决定。</p>
+  <a href="https://developers.openai.com/api/docs/pricing" target="_blank" rel="noopener noreferrer">查看官方价格 ↗</a>
+</dialog>
+<audio id="remote" autoplay playsinline></audio>
+</body>
+</html>
